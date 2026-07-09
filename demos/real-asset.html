@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE WHEEL — Scroll Build (Real Asset)</title>
+<style>
+  :root{--bg:#050506;--ink:#f4f6f9;--muted:#8b93a1;--accent:#d1000c;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--ink);overflow-x:hidden}
+  body{font-family:"Helvetica Neue","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+  section{position:relative}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+  /* HERO */
+  .hero{height:100vh}
+  .hero h1{font-size:clamp(34px,7vw,88px);font-weight:800;letter-spacing:.14em;line-height:1.1}
+  .hero .k{color:var(--muted);letter-spacing:.5em;font-size:12px;margin-top:20px}
+  .hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;letter-spacing:.35em;animation:bob 2s infinite}
+  @keyframes bob{50%{transform:translate(-50%,8px);opacity:.5}}
+
+  /* BUILD STAGE (pinned) */
+  .build{height:560vh}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 34%, #17191d 0%, #0a0b0d 52%, #030303 100%);}
+  /* subtle studio floor */
+  .floor{position:absolute;left:0;right:0;bottom:0;height:42%;
+    background:linear-gradient(#0000, rgba(120,140,170,.06) 40%, #0000);
+    transform:perspective(800px) rotateX(62deg);transform-origin:bottom;opacity:.7}
+  .vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#0000 55%,#000 100%);pointer-events:none}
+
+  .wheelwrap{position:absolute;top:44%;left:50%;width:min(58vh,60vw);aspect-ratio:1;
+    transform:translate(-50%,-50%);will-change:transform}
+  .wheelwrap img{width:100%;height:100%;object-fit:contain;display:block;
+    mix-blend-mode:screen;filter:contrast(1.06) brightness(1.04)}
+  .glow{position:absolute;inset:-18%;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(120,160,220,.22), transparent 70%);
+    opacity:0;pointer-events:none;filter:blur(10px)}
+  /* reflection */
+  .reflection{position:absolute;top:calc(44% + min(29vh,30vw));left:50%;width:min(58vh,60vw);aspect-ratio:1;
+    transform:translate(-50%,0) scaleY(-1);opacity:.16;
+    -webkit-mask-image:linear-gradient(#000 0%, #0000 55%);mask-image:linear-gradient(#000 0%, #0000 55%);
+    filter:blur(2px);pointer-events:none}
+  .reflection img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
+
+  /* copy blocks that fade in/out with scroll */
+  .copy{position:absolute;left:0;right:0;top:0;height:100vh;display:flex;align-items:center;pointer-events:none}
+  .copy .inner{padding:0 8vw;max-width:520px}
+  .copy.right .inner{margin-left:auto;text-align:right}
+  .copy .ey{color:var(--accent);letter-spacing:.4em;font-size:12px;font-weight:700}
+  .copy h2{font-size:clamp(24px,4vw,44px);font-weight:800;letter-spacing:.02em;margin-top:14px;line-height:1.3}
+  .copy p{color:var(--muted);margin-top:14px;line-height:2;font-size:14px;letter-spacing:.04em}
+  .copy{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
+  .copy.show{opacity:1;transform:none}
+
+  .hud{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;
+    color:var(--muted);font-size:11px;letter-spacing:.25em}
+  .track{width:min(46vw,420px);height:2px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden}
+  .track>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff,var(--accent))}
+
+  /* OUTRO */
+  .outro{min-height:100vh;padding:12vh 8vw}
+  .outro h2{font-size:clamp(26px,5vw,56px);font-weight:800;letter-spacing:.06em}
+  .outro p{color:var(--muted);line-height:2.1;max-width:640px;margin:22px auto 0;font-size:14px}
+  .note{margin-top:40px;padding:24px;border:1px solid rgba(255,255,255,.1);border-radius:6px;max-width:720px;margin-inline:auto;text-align:left}
+  .note b{color:#fff;letter-spacing:.06em}
+  .note ol{margin:14px 0 0 18px;color:var(--muted);line-height:2}
+</style>
+</head>
+<body>
+
+  <section class="hero center">
+    <div>
+      <h1>THE&nbsp;WHEEL<br>IN&nbsp;MOTION</h1>
+      <div class="k">SCROLL TO DRIVE</div>
+    </div>
+    <div class="hint">SCROLL ↓</div>
+  </section>
+
+  <section class="build">
+    <div class="stage">
+      <div class="floor"></div>
+
+      <div class="reflection"><img src="../assets/wheel.png" alt=""></div>
+      <div class="wheelwrap" id="ww">
+        <div class="glow" id="glow"></div>
+        <img id="wheel" src="../assets/wheel.png" alt="wheel">
+      </div>
+
+      <div class="copy right" data-a="0.06" data-b="0.24">
+        <div class="inner">
+          <div class="ey">01 / IGNITION</div>
+          <h2>すべては、一つの車輪から。</h2>
+          <p>鍛造アルミホイールが回転を始める。<br>スクロールが、そのままトルクになる。</p>
+        </div>
+      </div>
+      <div class="copy" data-a="0.30" data-b="0.52">
+        <div class="inner">
+          <div class="ey">02 / PRECISION</div>
+          <h2>削り出された、10本スポーク。</h2>
+          <p>ダイヤモンドカット仕上げのリムが<br>光を切り裂きながら加速していく。</p>
+        </div>
+      </div>
+      <div class="copy right" data-a="0.58" data-b="0.80">
+        <div class="inner">
+          <div class="ey">03 / ASSEMBLY</div>
+          <h2>ここから、車体が組み上がる。</h2>
+          <p>本番ではこの続きに、車体パーツが<br>磁力のように吸着していきます。</p>
+        </div>
+      </div>
+      <div class="copy center" data-a="0.86" data-b="1.0" style="justify-content:center;text-align:center">
+        <div class="inner" style="margin:0 auto;text-align:center">
+          <div class="ey" style="text-align:center">04 / LAUNCH</div>
+          <h2>そして、走り出す。</h2>
+        </div>
+      </div>
+
+      <div class="hud"><span>BUILD</span><div class="track"><i id="bar"></i></div><span id="pct">0%</span></div>
+    </div>
+  </section>
+
+  <section class="outro center">
+    <div style="max-width:820px">
+      <h2>これは「本物素材」で動く版です。</h2>
+      <p>いただいたリアルなタイヤ画像を使い、慣性スクロール・回転・床反射・グローで
+      シネマティックに仕上げました。ここから“車が完成する”フル演出にするには、
+      ylem.watch と同じ「事前レンダリングした連番画像／動画をスクロールで再生する方式」が必要です。</p>
+
+      <div class="note">
+        <b>■ 本番でリアルにする手順（プロと同じ方式）</b>
+        <ol>
+          <li>3D または AI で「車が組み上がる〜エンジン始動〜発進」を高画質レンダリング（例：150〜300フレーム）</li>
+          <li>連番画像 or 動画として書き出し</li>
+          <li>スクロール量に同期してフレームを切り替える（スクラブ再生）</li>
+          <li>今回のこのページの演出（コピー・HUD・反射）をそのまま被せる</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+<script>
+  const wheelwrap=document.getElementById('ww');
+  const glow=document.getElementById('glow');
+  const bar=document.getElementById('bar');
+  const pct=document.getElementById('pct');
+  const copies=[...document.querySelectorAll('.copy')];
+  const build=document.querySelector('.build');
+
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+
+  let target=0, cur=0, lastCur=0;
+
+  function computeTarget(){
+    const max=build.offsetHeight-window.innerHeight;
+    target=clamp((-build.getBoundingClientRect().top)/max);
+  }
+  window.addEventListener('scroll',computeTarget,{passive:true});
+  window.addEventListener('resize',computeTarget);
+  computeTarget();
+
+  function frame(){
+    // smooth inertia toward target -> premium feel
+    cur=lerp(cur,target,0.09);
+    const p=cur;
+    const vel=(cur-lastCur); lastCur=cur;
+
+    // wheel travels from right, spins, then eases to center; rotation accumulates
+    const travelX = lerp( window.innerWidth*0.55, 0, clamp(p/0.85));   // comes in from right
+    const rot = p*1600;                                                // total spin
+    const speed = Math.min(Math.abs(vel)*60, 1);                       // 0..1
+    const blur = speed*6;                                              // motion blur on fast scroll
+    const scale = lerp(0.86, 1.0, clamp(p/0.4)) - clamp((p-0.85)/0.15)*0.04;
+
+    wheelwrap.style.transform =
+      `translate(calc(-50% + ${travelX}px), -50%) rotate(${rot}deg) scale(${scale})`;
+    document.getElementById('wheel').style.filter =
+      `contrast(1.06) brightness(1.04) blur(${blur.toFixed(2)}px)`;
+
+    glow.style.opacity = (0.15 + speed*0.6).toFixed(2);
+
+    bar.style.width=(p*100)+'%';
+    pct.textContent=Math.round(p*100)+'%';
+
+    copies.forEach(c=>{
+      const a=+c.dataset.a, b=+c.dataset.b;
+      c.classList.toggle('show', p>=a && p<=b);
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

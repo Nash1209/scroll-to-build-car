@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCROLL TO BUILD — Black Sports Car</title>
+<style>
+  :root{--bg:#0a0b0d;--ink:#f2f4f8;--muted:#8a92a0;--accent:#e2000f;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Helvetica Neue","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;}
+
+  /* ---- intro ---- */
+  .hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;position:relative}
+  .rings{width:118px;opacity:.92}
+  .hero h1{font-size:clamp(30px,6vw,66px);font-weight:800;letter-spacing:.12em}
+  .hero p{color:var(--muted);letter-spacing:.35em;font-size:13px}
+  .scrollhint{position:absolute;bottom:36px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.3em}
+  .mouse{width:24px;height:38px;border:2px solid var(--muted);border-radius:14px;position:relative}
+  .mouse:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:4px;height:7px;border-radius:3px;background:var(--muted);animation:wheel 1.5s infinite}
+  @keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,14px)}}
+
+  /* ---- build stage ---- */
+  .build{height:720vh;position:relative}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden;
+    background:
+      radial-gradient(140% 120% at 50% -20%, #1a1d22 0%, #0c0e11 55%, #060708 100%);}
+  .floorlight{position:absolute;left:50%;bottom:16%;width:120vw;height:40vh;transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(90,110,140,.25), transparent 70%);filter:blur(6px);pointer-events:none}
+  .grid{position:absolute;inset:0;background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:60px 60px;mask-image:radial-gradient(120% 90% at 50% 40%,#000 30%,transparent 80%)}
+
+  .carwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  svg.car{width:min(1120px,94vw);height:auto;overflow:visible;filter:drop-shadow(0 40px 40px rgba(0,0,0,.55))}
+
+  .caption{position:absolute;left:0;right:0;bottom:9%;text-align:center;pointer-events:none}
+  .caption .step{font-size:12px;letter-spacing:.4em;color:var(--accent);font-weight:700}
+  .caption .txt{margin-top:10px;font-size:clamp(18px,3.4vw,30px);font-weight:800;letter-spacing:.04em}
+  .caption .sub{margin-top:6px;font-size:12px;color:var(--muted);letter-spacing:.2em}
+
+  .progress{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:min(520px,70vw);
+    display:flex;align-items:center;gap:14px;color:var(--muted);font-size:11px;letter-spacing:.2em}
+  .bar{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff,var(--accent))}
+
+  /* ---- outro ---- */
+  .outro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:40px}
+  .outro h2{font-size:clamp(26px,5vw,52px);font-weight:800;letter-spacing:.08em}
+  .outro p{color:var(--muted);letter-spacing:.06em;line-height:2;max-width:560px}
+  .cta{margin-top:14px;border:1px solid rgba(255,255,255,.25);color:#fff;padding:14px 34px;border-radius:2px;
+    letter-spacing:.25em;font-size:12px;text-decoration:none;transition:.3s}
+  .cta:hover{background:#fff;color:#000}
+</style>
+</head>
+<body>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <svg class="rings" viewBox="0 0 240 66" fill="none" stroke="#f2f4f8" stroke-width="6">
+      <circle cx="33" cy="33" r="28"/><circle cx="82" cy="33" r="28"/>
+      <circle cx="131" cy="33" r="28"/><circle cx="180" cy="33" r="28"/>
+    </svg>
+    <h1>SCROLL TO BUILD</h1>
+    <p>ZERO → ONE / BLACK SPORTS COUPE</p>
+    <div class="scrollhint"><div class="mouse"></div><span>SCROLL</span></div>
+  </section>
+
+  <!-- ============ BUILD ============ -->
+  <section class="build">
+    <div class="stage">
+      <div class="grid"></div>
+      <div class="floorlight"></div>
+
+      <div class="progress"><span>BUILD</span><div class="bar"><i id="pbar"></i></div><span id="ppct">0%</span></div>
+
+      <div class="carwrap">
+        <!-- ================= CAR SVG ================= -->
+        <svg class="car" viewBox="0 0 1120 460" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3f46"/>
+              <stop offset="0.18" stop-color="#23262b"/>
+              <stop offset="0.55" stop-color="#111316"/>
+              <stop offset="1" stop-color="#05060700"/>
+            </linearGradient>
+            <linearGradient id="bodyTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5b626c"/>
+              <stop offset="0.4" stop-color="#2b2f35"/>
+              <stop offset="1" stop-color="#15171a"/>
+            </linearGradient>
+            <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fa6c4"/>
+              <stop offset="0.4" stop-color="#2c3746"/>
+              <stop offset="1" stop-color="#0c1017"/>
+            </linearGradient>
+            <radialGradient id="rimG" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#f4f6f8"/>
+              <stop offset="0.45" stop-color="#c7ccd2"/>
+              <stop offset="0.72" stop-color="#7d838b"/>
+              <stop offset="1" stop-color="#3a3d42"/>
+            </radialGradient>
+            <radialGradient id="hubG" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#565b61"/>
+            </radialGradient>
+            <radialGradient id="tireG" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0.62" stop-color="#0c0d0f"/>
+              <stop offset="0.86" stop-color="#1c1e22"/>
+              <stop offset="1" stop-color="#050506"/>
+            </radialGradient>
+            <linearGradient id="ledG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#eaf6ff"/><stop offset="1" stop-color="#67b8ff"/>
+            </linearGradient>
+            <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#8f0007"/>
+            </linearGradient>
+            <linearGradient id="highlight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+              <stop offset="0.15" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="beam" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8"/>
+            </filter>
+          </defs>
+
+          <!-- ground shadow -->
+          <ellipse id="shadow" cx="560" cy="392" rx="440" ry="30" fill="#000" opacity="0.55"/>
+
+          <!-- headlight beam (turns on at the end) -->
+          <polygon id="beamL" points="980,300 1120,250 1120,360 980,330" fill="url(#ledG)" opacity="0" filter="url(#beam)"/>
+
+          <!-- ===== REAR WHEEL ===== -->
+          <g id="rearWheel">
+            <circle cx="300" cy="360" r="86" fill="url(#tireG)"/>
+            <circle cx="300" cy="360" r="86" fill="none" stroke="#000" stroke-width="3"/>
+            <circle cx="300" cy="360" r="52" fill="url(#rimG)"/>
+            <g id="spokesR"></g>
+            <circle cx="300" cy="360" r="14" fill="url(#hubG)" stroke="#3a3d42" stroke-width="2"/>
+            <path d="M258 322 a60 60 0 0 1 84 0" fill="none" stroke="#e2000f" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+          </g>
+
+          <!-- ===== FRONT WHEEL ===== -->
+          <g id="frontWheel">
+            <circle cx="830" cy="360" r="86" fill="url(#tireG)"/>
+            <circle cx="830" cy="360" r="86" fill="none" stroke="#000" stroke-width="3"/>
+            <circle cx="830" cy="360" r="52" fill="url(#rimG)"/>
+            <g id="spokesF"></g>
+            <circle cx="830" cy="360" r="14" fill="url(#hubG)" stroke="#3a3d42" stroke-width="2"/>
+            <path d="M788 322 a60 60 0 0 1 84 0" fill="none" stroke="#e2000f" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+          </g>
+
+          <!-- ===== LOWER BODY / SILL ===== -->
+          <g id="sill">
+            <path d="M150 360 L250 388 L880 388 L985 360 L980 330 L200 330 Z" fill="#0b0c0e"/>
+            <path d="M250 388 L880 388 L870 372 L262 372 Z" fill="#141619"/>
+          </g>
+
+          <!-- ===== MAIN BODY PANEL ===== -->
+          <g id="body">
+            <path d="M150 350
+                     C150 300 175 285 240 280
+                     L360 272
+                     C420 235 470 214 560 208
+                     L690 206
+                     C780 210 860 232 940 268
+                     C985 286 1000 300 1000 330
+                     L985 345
+                     C930 320 890 315 850 315
+                     L780 315
+                     C760 300 745 300 725 315
+                     L405 315
+                     C385 300 370 300 350 315
+                     L210 320
+                     C175 322 158 332 150 350 Z" fill="url(#bodyG)"/>
+            <path d="M360 272 C420 235 470 214 560 208 L690 206 C780 210 860 232 940 268
+                     L920 276 C850 244 780 224 690 222 L565 224 C480 230 435 250 385 282 Z"
+                     fill="url(#highlight)"/>
+            <!-- character line -->
+            <path d="M235 300 L360 292 L470 288 L980 320" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="3"/>
+            <!-- side air blade (R8 cue) -->
+            <path d="M640 300 L700 262 L712 268 L660 306 Z" fill="#0a0b0d"/>
+            <path d="M648 300 L700 268 L706 271 L662 303 Z" fill="#2a2d33"/>
+          </g>
+
+          <!-- ===== DOORS ===== -->
+          <g id="doors">
+            <path d="M410 310 L420 236 C470 214 500 208 560 206 L560 310 Z" fill="#1a1d21" fill-opacity="0.0"/>
+            <path d="M405 312 L560 310 L560 210" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="2.5"/>
+            <path d="M560 310 L640 300" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2"/>
+            <!-- door handle -->
+            <rect x="470" y="276" width="34" height="7" rx="3.5" fill="#0a0b0d" stroke="#3a3d42" stroke-width="1"/>
+          </g>
+
+          <!-- ===== GREENHOUSE / GLASS ===== -->
+          <g id="glass">
+            <path d="M395 270
+                     C440 232 486 214 560 210
+                     L678 209
+                     C726 212 760 226 792 250
+                     L742 258
+                     C700 240 660 234 610 234
+                     L470 240
+                     C440 246 418 256 405 272 Z" fill="url(#glassG)"/>
+            <!-- pillar -->
+            <path d="M556 210 L560 250 L566 250 L566 210 Z" fill="#0a0b0d"/>
+            <path d="M405 272 L470 240 L468 246 L410 274 Z" fill="#ffffff" opacity="0.10"/>
+          </g>
+
+          <!-- ===== FRONT (nose / grille / bumper) ===== -->
+          <g id="front">
+            <path d="M940 268 C985 286 1010 300 1008 332 L985 346 C975 320 955 302 928 290 Z" fill="url(#bodyTop)"/>
+            <!-- singleframe-ish lower grille -->
+            <path d="M980 336 L1006 330 L1004 352 L978 356 Z" fill="#0a0b0d" stroke="#2a2d33" stroke-width="1.5"/>
+            <path d="M982 340 L1002 336 M982 346 L1002 342 M982 350 L1000 347" stroke="#33373d" stroke-width="1.4"/>
+          </g>
+
+          <!-- ===== LIGHTS ===== -->
+          <g id="lights">
+            <!-- headlight (Audi LED signature) -->
+            <g id="head">
+              <path d="M960 292 L1004 300 L1006 314 L968 312 Z" fill="#0c0e11" stroke="#2a2d33" stroke-width="1"/>
+              <path id="headLED" d="M966 300 L1000 306" stroke="url(#ledG)" stroke-width="4" stroke-linecap="round"/>
+              <path id="headLED2" d="M968 307 L996 311" stroke="url(#ledG)" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            </g>
+            <!-- taillight (OLED bar) -->
+            <g id="tail">
+              <rect x="150" y="300" width="16" height="34" rx="4" fill="#180003" stroke="#2a2d33" stroke-width="1"/>
+              <rect id="tailLED" x="153" y="304" width="9" height="26" rx="3" fill="url(#tailG)"/>
+            </g>
+          </g>
+
+          <!-- ===== MIRROR + SPOILER + LOGO ===== -->
+          <g id="details">
+            <!-- side mirror -->
+            <path d="M712 250 L742 240 L748 250 L720 258 Z" fill="#0d0f12" stroke="#2a2d33" stroke-width="1"/>
+            <!-- rear ducktail spoiler -->
+            <path d="M150 300 L150 286 L196 288 L200 300 Z" fill="#0d0f12"/>
+            <!-- four rings (rear) -->
+            <g id="logo" transform="translate(214,338) scale(0.42)" stroke="#c9ced4" stroke-width="4" fill="none">
+              <circle cx="12" cy="10" r="9"/><circle cx="28" cy="10" r="9"/>
+              <circle cx="44" cy="10" r="9"/><circle cx="60" cy="10" r="9"/>
+            </g>
+          </g>
+
+          <!-- gloss reflection sweep -->
+          <path id="gloss" d="M300 250 L520 220 L540 226 L320 258 Z" fill="#ffffff" opacity="0"/>
+        </svg>
+        <!-- ============ /CAR SVG ============ -->
+      </div>
+
+      <div class="caption">
+        <div class="step" id="capStep">STEP 01</div>
+        <div class="txt" id="capTxt">タイヤが転がってくる</div>
+        <div class="sub" id="capSub">SCROLL TO ROLL IN</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OUTRO ============ -->
+  <section class="outro">
+    <h2>COMPLETE.</h2>
+    <p>ゼロから組み上がる、漆黒のスポーツクーペ。<br>スクロールという操作そのものが、ものづくりの体験になる。</p>
+    <a class="cta" href="#" onclick="scrollTo(0,0);return false;">▲ もう一度組み立てる</a>
+  </section>
+
+<script>
+  // ---- build wheel spokes (5 double-spoke, Audi style) ----
+  function spokes(id,cx,cy){
+    const g=document.getElementById(id);const NS='http://www.w3.org/2000/svg';
+    for(let i=0;i<5;i++){
+      const a=(i*72)*Math.PI/180;
+      for(const off of [-9,9]){
+        const a2=a+off*Math.PI/180;
+        const x1=cx+16*Math.cos(a2), y1=cy+16*Math.sin(a2);
+        const x2=cx+50*Math.cos(a2), y2=cy+50*Math.sin(a2);
+        const l=document.createElementNS(NS,'line');
+        l.setAttribute('x1',x1);l.setAttribute('y1',y1);
+        l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+        l.setAttribute('stroke','#9aa0a7');l.setAttribute('stroke-width','7');l.setAttribute('stroke-linecap','round');
+        g.appendChild(l);
+      }
+    }
+  }
+  spokes('spokesR',300,360); spokes('spokesF',830,360);
+
+  const caps=[
+    ['STEP 01','タイヤが転がってくる','WHEELS ROLLING IN'],
+    ['STEP 02','シャシーが組み上がる','CHASSIS'],
+    ['STEP 03','ボディが降りてくる','BODY PANEL'],
+    ['STEP 04','ドア・ガラスを装着','DOORS & GLASS'],
+    ['STEP 05','フロント / ライト点灯','FRONT & LED'],
+    ['STEP 06','完成','COMPLETE'],
+  ];
+  function setCap(i){
+    document.getElementById('capStep').textContent=caps[i][0];
+    document.getElementById('capTxt').textContent=caps[i][1];
+    document.getElementById('capSub').textContent=caps[i][2];
+  }
+
+  // ---- self-contained scroll animation (no external library required) ----
+  const $ = (s)=>document.querySelector(s);
+  const els={
+    rear:$('#rearWheel'), front:$('#frontWheel'), sill:$('#sill'), body:$('#body'),
+    doors:$('#doors'), glass:$('#glass'), nose:$('#front'), lights:$('#lights'),
+    head1:$('#headLED'), head2:$('#headLED2'), tail:$('#tailLED'), details:$('#details'),
+    beam:$('#beamL'), shadow:$('#shadow'), gloss:$('#gloss'), car:$('.car')
+  };
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const easeOut=(x)=>1-Math.pow(1-clamp(x),3);
+  const easeInOut=(x)=> x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+  const seg=(p,a,b)=>clamp((p-a)/(b-a));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function tf(el, str){ el.style.transform=str; }
+  function op(el, v){ el.style.opacity=clamp(v); }
+
+  // make SVG transforms behave around the intended centers
+  Object.assign(els.rear.style,{transformBox:'fill-box',transformOrigin:'50% 50%'});
+  Object.assign(els.front.style,{transformBox:'fill-box',transformOrigin:'50% 50%'});
+  Object.assign(els.shadow.style,{transformBox:'fill-box',transformOrigin:'50% 50%'});
+  Object.assign(els.car.style,{transformBox:'fill-box',transformOrigin:'50% 50%'});
+
+  function render(){
+    const build=document.querySelector('.build');
+    const rect=build.getBoundingClientRect();
+    const max=build.offsetHeight-window.innerHeight;
+    const p=clamp((-rect.top)/max);
+
+    document.getElementById('pbar').style.width=(p*100)+'%';
+    document.getElementById('ppct').textContent=Math.round(p*100)+'%';
+    setCap(Math.min(caps.length-1,Math.floor(p*caps.length)));
+
+    // 01 wheels roll in
+    const w1=easeOut(seg(p,0.00,0.27));
+    const w2=easeOut(seg(p,0.06,0.31));
+    tf(els.rear,`translateX(${mix(-720,0,w1)}px) rotate(${mix(-260,120,w1)}deg)`);
+    tf(els.front,`translateX(${mix(-1000,0,w2)}px) rotate(${mix(-320,160,w2)}deg)`);
+    const sh=easeOut(seg(p,0.00,0.20));
+    tf(els.shadow,`scaleX(${mix(.4,1,sh)})`);
+    op(els.shadow,mix(.2,.55,sh));
+
+    // 02 chassis
+    const s=easeOut(seg(p,0.24,0.43));
+    tf(els.sill,`translateY(${mix(-140,0,s)}px)`);
+    op(els.sill,s);
+
+    // 03 body
+    const b=easeOut(seg(p,0.35,0.58));
+    tf(els.body,`translateY(${mix(-260,0,b)}px)`);
+    op(els.body,b);
+    const gl=seg(p,0.45,0.62);
+    tf(els.gloss,`translateX(${mix(-50,70,easeInOut(gl))}px)`);
+    op(els.gloss, gl>0&&gl<1 ? Math.sin(gl*Math.PI)*.55 : 0);
+
+    // 04 doors + glass
+    const d=easeOut(seg(p,0.53,0.70));
+    tf(els.doors,`translateX(${mix(120,0,d)}px)`);
+    op(els.doors,d);
+    const g=easeOut(seg(p,0.58,0.75));
+    tf(els.glass,`translateY(${mix(-160,0,g)}px)`);
+    op(els.glass,g);
+
+    // 05 front + details
+    const n=easeOut(seg(p,0.68,0.82));
+    tf(els.nose,`translateX(${mix(180,0,n)}px)`);
+    op(els.nose,n);
+    const l=seg(p,0.75,0.88);
+    op(els.lights,l);
+    const det=easeOut(seg(p,0.78,0.91));
+    tf(els.details,`translateY(${mix(-30,0,det)}px)`);
+    op(els.details,det);
+
+    // 06 power on / final light
+    const on=easeOut(seg(p,0.88,0.98));
+    op(els.head1,on); op(els.head2,on*.8); op(els.tail,on);
+    op(els.beam,on*.55);
+    els.car.style.filter = `drop-shadow(0 40px ${mix(40,60,on)}px rgba(${mix(0,120,on)},${mix(0,170,on)},${mix(0,255,on)},${mix(.55,.25,on)}))`;
+    tf(els.car,`translateY(${Math.sin(seg(p,0.96,1)*Math.PI*2)*6*on}px)`);
+  }
+
+  let ticking=false;
+  function requestRender(){
+    if(!ticking){
+      requestAnimationFrame(()=>{render();ticking=false;});
+      ticking=true;
+    }
+  }
+  window.addEventListener('scroll',requestRender,{passive:true});
+  window.addEventListener('resize',requestRender);
+  render();
+</script>
+</body>
+</html>
